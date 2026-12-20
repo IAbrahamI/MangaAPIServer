@@ -1,12 +1,22 @@
 services:
   app:
-    container_name: mangaapi_server  # <--- Set a custom name here
+    container_name: mangaapi_server
     build:
       context: .
       dockerfile: Dockerfile
+    labels:
+      - wud.watch=false   # built locally, nothing for WUD to compare
     volumes:
       - ./app/databases:/app/app/databases
     restart: unless-stopped
+    user: "1503:1503"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    pids_limit: 64
+    cpus: 1
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 60s
@@ -14,9 +24,8 @@ services:
       retries: 3
       start_period: 15s
     networks:
-      - nginxproxymanager_default  # <--- Ensure it belongs to the network
+      - proxy-mangaapi   # shared only with the reverse proxy
 
 networks:
-  nginxproxymanager_default:
+  proxy-mangaapi:
     external: true
-    name: nginxproxymanager_default
