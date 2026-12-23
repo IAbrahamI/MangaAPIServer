@@ -62,3 +62,24 @@ Checking Installed Packages: To verify the installed packages in the environment
 pip list
 
 Re-activating the Virtual Environment: If you close the terminal or deactivate the environment, simply re-activate it as shown in step 3.
+
+API token
+
+All /mangas routes need a bearer token: "Authorization: Bearer <token>". Only / and /health are open. Requests without the right token get 401.
+
+The server reads the token from a file: the path in MANGA_API_TOKEN_FILE, by default /run/secrets/manga_api_token. It refuses to start if that file is missing or empty. There is no default token.
+
+With Docker Compose the file is a secret kept outside the repo at /opt/secrets/manga_api_token. The container runs as uid 1503, so that user has to be able to read it:
+
+    sudo mkdir -p /opt/secrets
+    openssl rand -hex 32 | sudo tee /opt/secrets/manga_api_token > /dev/null
+    sudo chown 1503:1503 /opt/secrets/manga_api_token
+    sudo chmod 400 /opt/secrets/manga_api_token
+    docker compose up -d --build
+
+To see the token (e.g. to paste it into the app once): sudo cat /opt/secrets/manga_api_token
+To change it, write a new value to the file and run: docker compose restart app
+
+Running locally without Docker:
+
+    MANGA_API_TOKEN_FILE=/path/to/token uvicorn app.main:app
