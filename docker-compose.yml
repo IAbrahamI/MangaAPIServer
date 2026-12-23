@@ -8,6 +8,8 @@ services:
       - wud.watch=false   # built locally, nothing for WUD to compare
     volumes:
       - ./app/databases:/app/app/databases
+    secrets:
+      - manga_api_token   # read from /run/secrets/manga_api_token; the API won't start without it
     restart: unless-stopped
     user: "1503:1503"
     read_only: true
@@ -29,3 +31,8 @@ services:
 networks:
   proxy-mangaapi:
     external: true
+
+secrets:
+  manga_api_token:
+    # Outside the repo, readable by the container user (1503): see README "API token"
+    file: /opt/secrets/manga_api_token
